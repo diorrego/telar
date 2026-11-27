@@ -19,6 +19,10 @@ Every relevant item in `vault/evidence/` and any other source, with what it cont
 |---|---|---|---|---|
 | E1 | | | | |
 
+## Working precedent
+
+Who already does what this project proposes (a person, a team, a tool) and with what: files, rules, scripts, results. Name it, read it in full, and say what the plan takes from it as it is. Research covers only what the precedent does not answer. "None found" is an answer, with where it was looked for.
+
 ## Question
 
 What this diagnosis must answer, in one or two sentences.
