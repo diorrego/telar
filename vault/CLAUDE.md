@@ -38,6 +38,7 @@ The vault is **documentation, not code**. It holds the thinking behind Telar; th
 - Contents follow `templates/review.md`: what is asked, one line per decision, the context, diagrams for every design, model or flow, each decision with its options and recommendation, and what comes next.
 - Claude Code publishes the page as a private Artifact; other harnesses give the path of the HTML file. The page is saved here in every case, as a standalone document, and the plan log or the ADR records its path and link.
 - Pages are in the language the user indicates (Spanish, for Diego) and link to their English sources. When a page and its source disagree, the source wins and the page is rebuilt.
+- `reviews/README.md` lists every page with its state: `open` (waiting for the human), `decided`, `rejected` or `outdated`. Update the state in the same commit that records the answer. When the human asks for "the page", give only the `open` ones ([F-0003](qa/findings/F-0003-review-pages-had-no-state.md)).
 - This repository is public: a page here holds nothing private. An installation's pages stay in its own repository.
 
 ## Evidence

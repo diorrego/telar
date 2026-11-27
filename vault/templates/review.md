@@ -8,6 +8,7 @@ Template for the content of a review page ([ADR 0011](../decisions/0011-review-p
 - **Claude Code.** Publish the same page as a private Artifact (the Artifact receives the page without the document wrapper) and give Diego the link.
 - **Codex, OpenCode or another harness.** Give Diego the path of the file to open in a browser.
 - **Record.** The plan log or the ADR records the page's path, and the Artifact link if there is one.
+- **State.** `vault/reviews/README.md` lists the page as `open`; when the human answers, it becomes `decided` or `rejected`, and an explainer the work has moved past becomes `outdated`. When asked for "the page", give only the `open` ones. An installation with local checks fails on a page missing from the index.
 
 ## Language and tone
 
