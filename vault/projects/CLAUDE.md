@@ -21,6 +21,7 @@ projects/{project}/v2/   new approach: new diagnosis, new scope
 | `PLAN.md` | Editable checklist by phases, with frontmatter state and a dated log. Ticked **during** the work, not at the end. The source of truth for progress. From `../templates/plan.md`. |
 | `CLOSEOUT.md` | What was learned, which corrections were encoded, what moves to the next iteration. From `../templates/closeout.md`. |
 | Supporting files | Lowercase names, free form: `evidence.md`, `review.md`, `notes-{topic}.md`, verification artifacts. |
+| `code-reviews/<branch>.md` | One per branch: the code review against its base branch, its findings and their outcome (`templates/code-review.md`) |
 
 ## Plan state
 
@@ -60,13 +61,14 @@ An iteration exists so that something works in a real workshop, not to leave doc
 | 2 | Diagnosis | `DIAGNOSIS.md` against the real state: the core, the target repository, harness and model capabilities, the research. |
 | 3 | Plan | `PLAN.md` in vertical phases: each phase leaves one scenario working end to end, not a loose layer. Per scenario: how it is verified, what evidence remains, who does what. Open decisions are asked before building. |
 | 4 | Implementation | Only once code is allowed ([ADR 0005](../decisions/0005-documentation-before-code.md)). Tests first, one commit per phase, plan and log updated before each commit. |
-| 5 | Local verification | Each scenario run for real. Evidence (verification artifacts) saved in the iteration folder. What cannot be verified locally is said in writing. |
-| 6 | Owner review | Diego gets a review page (ADR 0011) with the evidence and a one-minute summary, and tests what involves his judgment. Iterate until his OK. |
-| 7 | Release | Merged through a pull request with Diego's OK, and versioned. |
-| 8 | Verification in use | Each scenario checked in a real workshop (Telar's own repository or a real product repository). Only then is the plan `shipped`. |
-| 9 | Closeout | `CLOSEOUT.md`: what was learned, which corrections became checks, what moves to the next iteration. Nothing is left half-done without a note. |
+| 5 | Code review | The whole diff against the branch the work came from, reviewed by a reviewer that did not write it (a fresh agent session or a review tool). Every finding fixed or answered with a reason, the checks re-run, the review recorded in `code-reviews/<branch>.md` from `templates/code-review.md` ([C-0007](../qa/corrections/C-0007-task-done-without-a-code-review.md)). |
+| 6 | Local verification | Each scenario run for real. Evidence (verification artifacts) saved in the iteration folder. What cannot be verified locally is said in writing. |
+| 7 | Owner review | Diego gets a review page (ADR 0011) with the evidence and a one-minute summary, and tests what involves his judgment. Iterate until his OK. |
+| 8 | Release | Merged through a pull request with Diego's OK, and versioned. |
+| 9 | Verification in use | Each scenario checked in a real workshop (Telar's own repository or a real product repository). Only then is the plan `shipped`. |
+| 10 | Closeout | `CLOSEOUT.md`: what was learned, which corrections became checks, what moves to the next iteration. Nothing is left half-done without a note. |
 
-Reportable states, in this order: **planned**, **implemented**, **verified locally**, **approved by Diego**, **verified in use**. "Done" is only said of the last one. A status report says, per scenario, which state it is in and what is missing. A green test suite does not move anything past "implemented".
+Reportable states, in this order: **planned**, **implemented**, **reviewed**, **verified locally**, **approved by Diego**, **verified in use**. "Done" is only said of the last one. A status report says, per scenario, which state it is in and what is missing. A green test suite does not move anything past "implemented".
 
 ## Project index
 
