@@ -7,8 +7,8 @@ harness: claude-code
 model: claude-opus-5-5
 occurrences: 1
 encoded_as: rule
-encoded_in: root CLAUDE.md ("Review code against its base"); vault/projects/CLAUDE.md (stage 5, reportable states); vault/templates/code-review.md
-updated: 2026-11-29
+encoded_in: root CLAUDE.md ("Review code against its base"); vault/projects/CLAUDE.md (stage 5, reportable states); vault/templates/code-review.md; scripts/merge-review-check.sh, .githooks/, .github/workflows/code-review.yml
+updated: 2026-12-01
 ---
 
 # C-0007: Tasks were called done without a code review against their base branch
@@ -29,8 +29,9 @@ Telar's stages went from implementation to local verification, the owner's revie
 
 - Rule, in the root `CLAUDE.md`: before a task is called done, and before its branch is merged, its whole diff against the branch it came from is reviewed by a reviewer that did not write it (a fresh agent session or a review tool); every finding is fixed or answered with a reason, the checks are re-run, and the review is recorded from `vault/templates/code-review.md` in the iteration folder.
 - Stage 5 in `vault/projects/CLAUDE.md` ("Code review") and the reportable state "reviewed" after "implemented".
-- Check, in an installation with local hooks: a merge into the main branch is refused unless a review record with status `fixed` or `clean` covers the branch's last code commit. Telar itself has no code yet; the rule applies to it when it does.
+- Check: a merge into `main` is refused unless a review record with status `fixed` or `clean` covers the branch's last code commit; a branch that changes only `vault/` needs none. `scripts/merge-review-check.sh` reads the record from the branch's commit; `.githooks/pre-merge-commit` runs it on a merge, `.githooks/pre-commit` on a merge finished by hand after a conflict (and refuses squash merges and a repository where merges may fast-forward), and `.github/workflows/code-review.yml` runs `main`'s own copy on every pull request, since a merge on GitHub runs no local hook.
 
 ## Log
 
 - 2026-11-29: Logged (occurrence 1) and encoded. The first installation adds the merge hook and reviews its open branch before finishing it.
+- 2026-12-01: The check moves into Telar itself, generalized from the first installation's hook: local hooks plus a GitHub check, so a pull request merged on GitHub is covered too. Diego (translated): "yes, let's move that hook over, it is imperative." Tested in a clone: a docs-only branch passes; a code branch without a review, code committed after the review, and a hand-finished merge without a review are refused; a reviewed branch passes, also after merging `main` into it.

@@ -1,0 +1,25 @@
+# A pull request into main needs a code review record covering its last code commit (C-0007), checked with main's
+# own script: the branch's files are only read with git, never run.
+name: code-review
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  code-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - name: Fetch the pull request's commits
+        run: git fetch --no-tags origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/pull/head"
+      - name: Check the code review record
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: sh scripts/merge-review-check.sh "$HEAD_SHA" "$BRANCH" "$BASE_SHA"

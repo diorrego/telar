@@ -18,6 +18,9 @@ Read more in the [vision](vault/foundations/vision.md) and the [principles](vaul
 telar/
 ├── CLAUDE.md            instructions for coding agents (AGENTS.md is a symlink to it)
 ├── LICENSE              Apache License 2.0
+├── scripts/             merge-review-check.sh: a branch lands on main only with its code review
+├── .githooks/           the local git hooks that run it (enable them after cloning, below)
+├── .github/workflows/   code-review.yml: the same check on every pull request into main
 ├── vault/               the workshop notebook
 │   ├── foundations/     vision, principles, research synthesis, glossary
 │   ├── decisions/       architecture decision records (ADRs)
@@ -30,6 +33,15 @@ telar/
 ```
 
 The vault is where Telar is thought through. The core is the framework; its structure is defined in a vault project before anything lands in it.
+
+## After cloning
+
+```sh
+git config core.hooksPath .githooks   # the local hooks
+git config merge.ff false             # every merge makes a merge commit, so the hooks run
+```
+
+A branch with changes outside `vault/` lands on `main` only with a code review record that covers its last code commit (`vault/templates/code-review.md`, [C-0007](vault/qa/corrections/C-0007-task-done-without-a-code-review.md)). Locally the hooks refuse the merge; on GitHub the `code-review` check fails the pull request.
 
 ## Where to start
 
