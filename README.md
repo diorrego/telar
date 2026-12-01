@@ -39,9 +39,10 @@ The vault is where Telar is thought through. The core is the framework; its stru
 ```sh
 git config core.hooksPath .githooks   # the local hooks
 git config merge.ff false             # every merge makes a merge commit, so the hooks run
+git config pull.ff only               # a pull only fast-forwards, never makes a merge
 ```
 
-A branch with changes outside `vault/` lands on `main` only with a code review record that covers its last code commit (`vault/templates/code-review.md`, [C-0007](vault/qa/corrections/C-0007-task-done-without-a-code-review.md)). Locally the hooks refuse the merge; on GitHub the `code-review` check fails the pull request.
+Code (any file outside `vault/` that is not Markdown) reaches `main` only through a branch with a code review record that covers its last code commit (`vault/templates/code-review.md`, [C-0007](vault/qa/corrections/C-0007-task-done-without-a-code-review.md)). Locally the hooks refuse the merge, and a commit of code made straight on `main`; on GitHub the `code-review` check fails the pull request.
 
 ## Where to start
 

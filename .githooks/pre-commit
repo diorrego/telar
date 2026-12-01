@@ -1,11 +1,12 @@
 #!/bin/sh
-# git runs pre-merge-commit only for merges it commits itself: a merge into main finished by hand after a conflict
-# is checked here, and a squash merge, which records no branch, is refused (C-0007). Merges must always create a
-# merge commit, or no hook runs at all.
+# On main, code (any file outside vault/ that is not Markdown) arrives only through a merge with its code review
+# (C-0007). git runs pre-merge-commit only for merges it commits itself: a merge finished by hand after a conflict
+# is checked here, and a squash merge, which records no branch, is refused. Merges must always create a merge
+# commit, or no hook runs at all; pulls must fast-forward, or every pull would be a merge.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
-if [ "$(git config --get merge.ff)" != "false" ]; then
-  echo "Run: git config merge.ff false (a fast-forward merge runs no hook, so the code review check is skipped)." >&2
+if [ "$(git config --get merge.ff)" != "false" ] || [ "$(git config --get pull.ff)" != "only" ]; then
+  echo "Run: git config merge.ff false && git config pull.ff only (README, \"After cloning\")." >&2
   exit 1
 fi
 [ "$(git symbolic-ref --short -q HEAD)" = "main" ] || exit 0
@@ -14,8 +15,16 @@ if [ -f "$git_dir/SQUASH_MSG" ]; then
   echo "A squash merge into main skips the code review check; merge the branch with git merge --no-ff." >&2
   exit 1
 fi
-[ -f "$git_dir/MERGE_HEAD" ] || exit 0
-branch=$(sed -n "1s/^Merge \(remote-tracking \)\{0,1\}branch '\([^']*\)'.*/\2/p" "$git_dir/MERGE_MSG" | sed 's|^origin/||')
-for commit in $(cat "$git_dir/MERGE_HEAD"); do
-  sh scripts/merge-review-check.sh "$commit" "$branch" || exit 1
-done
+if [ -f "$git_dir/MERGE_HEAD" ]; then
+  branch=$(sed -n "1s/^Merge \(remote-tracking \)\{0,1\}branch '\([^']*\)'.*/\2/p" "$git_dir/MERGE_MSG")
+  for commit in $(cat "$git_dir/MERGE_HEAD"); do
+    sh .githooks/review-check "$commit" "$branch" || exit 1
+  done
+  exit 0
+fi
+code=$(git diff --cached --name-only | grep -v -e '^vault/' -e '\.md$')
+if [ -n "$code" ]; then
+  echo "Code goes to main only through a branch, its code review and a merge (C-0007):" >&2
+  echo "$code" >&2
+  exit 1
+fi

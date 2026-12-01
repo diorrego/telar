@@ -10,7 +10,7 @@ Telar is a method, and the open framework that implements it, with which an agen
 
 ## Current phase: documentation only
 
-There is **no code** in this repository, and none is written until a plan in `vault/projects/` has `status: active` and its current phase calls for code ([ADR 0005](vault/decisions/0005-documentation-before-code.md)). Until then the work is research synthesis, decisions, diagnoses and plans. The current project is [`core-definition`](vault/projects/core-definition/v2/PLAN.md). If a task seems to need code or structure in `core/`, write or update the plan instead and stop there.
+The only code is the workshop's own check that a merge into `main` carries its code review (`scripts/`, `.githooks/`, `.github/`; [C-0007](vault/qa/corrections/C-0007-task-done-without-a-code-review.md)). There is **no framework code** in this repository, and none is written until a plan in `vault/projects/` has `status: active` and its current phase calls for code ([ADR 0005](vault/decisions/0005-documentation-before-code.md)). Until then the work is research synthesis, decisions, diagnoses and plans. The current project is [`core-definition`](vault/projects/core-definition/v2/PLAN.md). If a task seems to need code or structure in `core/`, write or update the plan instead and stop there.
 
 ## Repository map
 
@@ -22,6 +22,7 @@ There is **no code** in this repository, and none is written until a plan in `va
 | `vault/qa/` | Findings (defects), corrections (times a human had to push back on an agent), exploratory sessions | `vault/qa/CLAUDE.md` |
 | `vault/reviews/` | Review pages: the visual pages Diego reads before he decides | `vault/CLAUDE.md`, "Review pages" |
 | `core/` | The framework every installation shares. Not defined yet: only its instructions and a placeholder | `core/CLAUDE.md` |
+| `scripts/`, `.githooks/`, `.github/workflows/` | The check that a branch lands on `main` only with its code review: the script, the local hooks that run it, and the same check on GitHub pull requests | README, "After cloning" |
 
 Read a folder's `CLAUDE.md` before working in it.
 
@@ -48,7 +49,7 @@ Read a folder's `CLAUDE.md` before working in it.
 
 ## Session routine
 
-1. `git pull` at the start. In a new clone, first `git config core.hooksPath .githooks` and `git config merge.ff false` (README, "After cloning").
+1. `git pull` at the start. In a new clone, first the three `git config` lines of README, "After cloning".
 2. Read `vault/views/board.md` (or use the grep commands at its top) to see what is proposed, active and open.
 3. Before touching a project, read its latest `vN/PLAN.md`.
-4. When a change is complete, commit with an English message in the imperative mood and push. While the repository is documentation only, changes go straight to `main`. Once code exists, code goes through a branch and a pull request.
+4. When a change is complete, commit with an English message in the imperative mood and push. Changes to `vault/` and other Markdown go straight to `main`. Code goes through a branch, its code review and a merge (a pull request on GitHub); the hooks refuse it on `main` otherwise.
