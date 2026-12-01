@@ -7,3 +7,4 @@ States: `open` (waiting for Diego), `decided` (Diego answered; the decision live
 | Page | State | What it asks or shows | Where it was answered |
 |---|---|---|---|
 | [2026-11-26-review-pages.html](2026-11-26-review-pages.html) | decided | ADR 0011, review pages before every decision | ADR 0011 accepted 2026-11-26 |
+
