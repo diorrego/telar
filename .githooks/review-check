@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run main's own copy of the check, never the copy the branch being merged brings (the working tree already holds
+# the merge). Only the merge that first adds the check runs the working tree's copy.
+if git cat-file -e HEAD:scripts/merge-review-check.sh 2>/dev/null; then
+  git show HEAD:scripts/merge-review-check.sh | sh -s -- "$@"
+else
+  sh scripts/merge-review-check.sh "$@"
+fi

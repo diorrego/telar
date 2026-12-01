@@ -10,7 +10,7 @@ Telar is a method, and the open framework that implements it, with which an agen
 
 ## Current phase: documentation only
 
-There is **no code** in this repository, and none is written until a plan in `vault/projects/` has `status: active` and its current phase calls for code ([ADR 0005](vault/decisions/0005-documentation-before-code.md)). Until then the work is research synthesis, decisions, diagnoses and plans. The current project is [`core-definition`](vault/projects/core-definition/v2/PLAN.md). If a task seems to need code or structure in `core/`, write or update the plan instead and stop there.
+The only code is the workshop's own check that a merge into `main` carries its code review (`scripts/`, `.githooks/`, `.github/`; [C-0007](vault/qa/corrections/C-0007-task-done-without-a-code-review.md)). There is **no framework code** in this repository, and none is written until a plan in `vault/projects/` has `status: active` and its current phase calls for code ([ADR 0005](vault/decisions/0005-documentation-before-code.md)). Until then the work is research synthesis, decisions, diagnoses and plans. The current project is [`core-definition`](vault/projects/core-definition/v2/PLAN.md). If a task seems to need code or structure in `core/`, write or update the plan instead and stop there.
 
 ## Repository map
 
@@ -22,6 +22,7 @@ There is **no code** in this repository, and none is written until a plan in `va
 | `vault/qa/` | Findings (defects), corrections (times a human had to push back on an agent), exploratory sessions | `vault/qa/CLAUDE.md` |
 | `vault/reviews/` | Review pages: the visual pages Diego reads before he decides | `vault/CLAUDE.md`, "Review pages" |
 | `core/` | The framework every installation shares. Not defined yet: only its instructions and a placeholder | `core/CLAUDE.md` |
+| `scripts/`, `.githooks/`, `.github/workflows/` | The check that a branch lands on `main` only with its code review: the script, the local hooks that run it, and the same check on GitHub pull requests | README, "After cloning" |
 
 Read a folder's `CLAUDE.md` before working in it.
 
@@ -43,12 +44,12 @@ Read a folder's `CLAUDE.md` before working in it.
 - **Read the evidence yourself.** Research, diagnoses and plans are written from sources the session read itself, in logical parts announced to Diego up front. Do not delegate reading or research to subagents: a subagent's summary does not count as read in an evidence inventory ([C-0003](vault/qa/corrections/C-0003-research-delegated-to-subagents.md)).
 - **Encode low.** When proposing how to prevent a mistake, prefer the lowest layer of the trust pyramid: architecture, then a deterministic check, then verification, then a skill, and a prose rule only as a last resort (principle 4 in `vault/foundations/principles.md`).
 - **Show decisions on a review page.** Before asking Diego to decide (accept ADRs, say go to a plan, answer open decisions) or to review research, a diagnosis, a design or a model, build a visual review page following `vault/templates/review.md`. In Claude Code, publish it as an Artifact and give him the link; in Codex, OpenCode or another harness, give him the path of the HTML file. Either way, save it in `vault/reviews/` and record its path where the decision is recorded ([ADR 0011](vault/decisions/0011-review-pages-before-decisions.md), [C-0006](vault/qa/corrections/C-0006-decisions-asked-without-a-visual-page.md)).
-- **Review code against its base before it is done.** Before a task is called done, and before its branch is merged, its whole diff against the branch it came from (`git diff <base>...<branch>`) is reviewed by a reviewer that did not write it: a fresh agent session or a review tool. Every finding is fixed or answered with a reason, the checks are re-run, and the review is recorded from `vault/templates/code-review.md` in the iteration folder (`code-reviews/<branch>.md`). Where the workshop has a hook or a forge for it, a merge without that record is refused ([C-0007](vault/qa/corrections/C-0007-task-done-without-a-code-review.md)).
+- **Review code against its base before it is done.** Before a task is called done, and before its branch is merged, its whole diff against the branch it came from (`git diff <base>...<branch>`) is reviewed by a reviewer that did not write it: a fresh agent session or a review tool. Every finding is fixed or answered with a reason, the checks are re-run, and the review is recorded from `vault/templates/code-review.md` in the iteration folder (`code-reviews/<branch>.md`). A merge without that record is refused: locally by `.githooks/`, which run `scripts/merge-review-check.sh`, and on GitHub by the `code-review` check (`.github/workflows/code-review.yml`). The hooks run only on a merge commit: never move `main` with `--ff-only`, a rebase or a reset ([C-0007](vault/qa/corrections/C-0007-task-done-without-a-code-review.md)).
 - **Summarize for the owner.** Before closing a substantial piece of work, give Diego a summary he can judge in a minute: what changed, why, what evidence shows it works, what is still open.
 
 ## Session routine
 
-1. `git pull` at the start.
+1. `git pull` at the start. In a new clone, first the three `git config` lines of README, "After cloning".
 2. Read `vault/views/board.md` (or use the grep commands at its top) to see what is proposed, active and open.
 3. Before touching a project, read its latest `vN/PLAN.md`.
-4. When a change is complete, commit with an English message in the imperative mood and push. While the repository is documentation only, changes go straight to `main`. Once code exists, code goes through a branch and a pull request.
+4. When a change is complete, commit with an English message in the imperative mood and push. Changes to `vault/` and other Markdown go straight to `main`. Code goes through a branch, its code review and a merge (a pull request on GitHub); the hooks refuse it on `main` otherwise.
