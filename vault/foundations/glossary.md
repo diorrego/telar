@@ -46,7 +46,7 @@ The vocabulary of Telar. Use these terms exactly. A new concept gets an entry in
 | **Review page** | A self-contained HTML page, in the language the user indicates, that shows visually what is being decided (one line per decision, options, diagrams, evidence) before the owner approves. Published as an Artifact in Claude Code, opened as a file in other harnesses, saved in `vault/reviews/` ([ADR 0011](../decisions/0011-review-pages-before-decisions.md)). |
 | **Rule** | Anything a workshop depends on that should hold every time. In the trust pyramid, "rule" also names layer 5: prose guidance that requires judgment, the last resort. |
 | **Score** | An online eval: a judge (model or person) that grades recorded runs on one failure mode (Lloyd). |
-| **Security audit** | A full run of Cloudflare's `security-audit` skill on a product's repository before it reaches production, recorded with each finding's outcome ([ADR 0012](../decisions/0012-security-audit-before-production.md), proposed). |
+| **Security audit** | A full run of Cloudflare's `security-audit` skill on a product's repository before it reaches production, recorded with each finding's outcome ([ADR 0012](../decisions/0012-security-audit-before-production.md); template [`security-audit.md`](../templates/security-audit.md)). |
 | **Self-improvement loop** | Agents aggregate failed scores and corrections into proposed changes, delivered as pull requests that a person approves (Lloyd). |
 | **Skill** | A reusable procedure an agent follows for a recurring task, with the CLIs it calls. Layer 4. |
 | **Slop** | Output that looks finished but does not fit: copied anti-patterns, needless code, unverified claims, comments justifying a patch. |

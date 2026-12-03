@@ -56,7 +56,7 @@ Each phase ends with a document in this folder that Diego reviews; the next phas
 
 ### Phase 2: non-negotiables catalog (S2)
 
-- [ ] Write `non-negotiables.md` from N-01 to N-44 plus whatever phase 1 adds, with the scope statement of S2. Each row: statement, level, enforcement point, sources, version.
+- [ ] Write `non-negotiables.md` from N-01 to N-45 plus whatever phase 1 adds, with the scope statement of S2. Each row: statement, level, enforcement point, sources, version.
 - [ ] Ask D1, D4 and D5. Diego decides each row; rejected rows stay with the reason.
 - [ ] Verification: no row without level, enforcement point and decision; no contradiction C1 to C12 left open.
 
@@ -109,3 +109,4 @@ Runs once the installation has comparable work items, at the latest during its p
 
 - 2026-11-26: Diego accepted [ADR 0010](../../../decisions/0010-first-installation-is-a-new-project.md). This iteration opened in the same commit, superseding [v1](../v1/PLAN.md): S1, S3 and S4 retargeted to the new first installation, D7 settled by the ADR, S6 and D8 added for measurement without history, and the catalog's scope statement added to S2 from C-0005. Status `proposed`.
 - 2026-11-26: Diego set the review page rule ([ADR 0011](../../../decisions/0011-review-pages-before-decisions.md), correction [C-0006](../../../qa/corrections/C-0006-decisions-asked-without-a-visual-page.md)). N-26 enters phase 2 as settled direction: every human gate comes with a visual review page, delivered as an Artifact in Claude Code and as an HTML file in other harnesses (level M for the delivery). The review page joins the formats of phase 5, and a check for proposed plans and ADRs without one is a candidate for the build project. The go for this plan will come with its own review page.
+- 2026-12-03: Diego accepted [ADR 0012](../../../decisions/0012-security-audit-before-production.md) ("ok telar 0012"; [review page](../../../reviews/2026-12-03-security-audit-before-production.html)). Candidate N-45 enters phase 2: a new product passes a full audit with Cloudflare's `security-audit` skill (commit `c1c8a8c`) before its first release to people outside the team, and a scoped one when a later release changes a trust boundary; recorded from `templates/security-audit.md`. Level: Telar mechanism with project values (the profile, what counts as a trust-boundary change). Enforced first as a release verification step, then as a check once the installation has a release path (B-10).

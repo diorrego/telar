@@ -1,8 +1,8 @@
 ---
 id: ADR-0012
-status: proposed
+status: accepted
 date: 2026-12-03
-decided_by: proposed by claude from Diego's request of 2026-12-03
+decided_by: proposed by claude from Diego's request of 2026-12-03; accepted by diego on 2026-12-03 ("ok telar 0012")
 superseded_by:
 ---
 
@@ -42,7 +42,7 @@ Cloudflare's post on the skill ([Build your own vulnerability harness](https://b
 - A run launches many agents (reconnaissance, hunters per coverage unit, critics, one or two verifiers per candidate) and spends the installation's plan or budget; `budget` caps it.
 - One run is partial; the record says so. More runs are the owner's choice, and each one adds to the last.
 - Enforcement starts as a verification step on the release (layer 3). When an installation has a release path (B-10), a check refuses a release without a record covering its commit (layer 2), as `scripts/merge-review-check.sh` does for merges.
-- On acceptance, in the same work: `templates/security-audit.md`; a candidate row for `core-definition`'s catalog (phase 2), as a Telar mechanism with project values (the profile, what counts as a trust-boundary change); the glossary entry "Security audit" loses its "proposed".
+- On acceptance, in the same work: [`templates/security-audit.md`](../templates/security-audit.md); a candidate row for `core-definition`'s catalog (phase 2, N-45), as a Telar mechanism with project values (the profile, what counts as a trust-boundary change); the glossary entry "Security audit" loses its "proposed". Done on 2026-12-03.
 - The machine that runs the audit needs Node.js.
 
 ## Alternatives considered
