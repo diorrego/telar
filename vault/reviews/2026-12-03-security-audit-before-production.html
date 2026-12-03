@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Review page (ADR 0011) for Telar ADR 0012. Published as a private Artifact: https://claude.ai/artifact/CewHvwRJ4B31oUowuvPVfo -->
+<title>Auditoría antes de producción</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a single review column, read top to bottom: what is asked, the gist, where the audit sits, the skill, each part of the decision, what comes next. */
+:root {
+  --bg: #f5f6f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f8;
+  --ink: #171c2b;
+  --muted: #586074;
+  --rule: #d9deea;
+  --accent: #3d4cc4;
+  --accent-soft: #e7e9fb;
+  --yours: #0d6b4f;
+  --yours-soft: #ddf2ea;
+  --mine: #8a5a00;
+  --mine-soft: #fbf0d9;
+  --quote: #eef0f6;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10131b; --surface: #171b26; --surface-2: #1d2230; --ink: #e4e7f0; --muted: #9aa2b6; --rule: #2a3040;
+    --accent: #9ea8ff; --accent-soft: #232848; --yours: #6fd6ac; --yours-soft: #15302a; --mine: #f0bf5e; --mine-soft: #33280f; --quote: #1d2230;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10131b; --surface: #171b26; --surface-2: #1d2230; --ink: #e4e7f0; --muted: #9aa2b6; --rule: #2a3040;
+  --accent: #9ea8ff; --accent-soft: #232848; --yours: #6fd6ac; --yours-soft: #15302a; --mine: #f0bf5e; --mine-soft: #33280f; --quote: #1d2230;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.wrap { max-width: 900px; margin: 0 auto; padding-block: 40px 72px; display: grid; gap: 26px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header.top { display: grid; gap: 12px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 5vw, 42px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lead { font-size: 18px; margin: 0; max-width: 65ch; }
+section.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 24px 26px; min-width: 0; }
+section.card h2 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0 0 12px; text-wrap: balance; }
+section.card h3 { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px; }
+p, li { max-width: 70ch; }
+p { margin: 0 0 10px; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+ol li::marker { font-family: var(--font-mono); color: var(--accent); font-size: 13px; }
+.ask { background: var(--accent-soft); border-color: transparent; }
+.ask ol { gap: 12px; }
+.answer { margin-top: 14px; font-size: 15px; color: var(--muted); }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.who { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.who.yours { color: var(--yours); background: var(--yours-soft); }
+.who.mine { color: var(--mine); background: var(--mine-soft); }
+blockquote { margin: 4px 0 14px; padding: 12px 16px; background: var(--quote); border-radius: 8px; font-size: 15.5px; }
+blockquote footer { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.diagram { overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+svg .box { fill: var(--surface-2); stroke: var(--rule); stroke-width: 1.5; }
+svg .box.key { fill: var(--accent-soft); stroke: var(--accent); }
+svg .t { fill: var(--ink); font-family: var(--font-display); font-weight: 600; font-size: 14px; }
+svg .s { fill: var(--muted); font-family: var(--font-body); font-size: 12.5px; }
+svg .m { fill: var(--ink); font-family: var(--font-mono); font-size: 13px; }
+svg .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg .loop { stroke: var(--accent); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+svg .head { fill: var(--muted); }
+svg .head.acc { fill: var(--accent); }
+svg .note { fill: var(--accent); font-family: var(--font-body); font-size: 12.5px; }
+.legend { font-size: 13.5px; color: var(--muted); margin-top: 10px; }
+.option { border-left: 3px solid var(--rule); padding-left: 14px; display: grid; gap: 4px; }
+.option.rec { border-left-color: var(--accent); }
+.options { display: grid; gap: 12px; margin-top: 6px; }
+.option strong { font-weight: 600; }
+.files { columns: 2; column-gap: 28px; font-size: 14px; }
+.files li { break-inside: avoid; }
+@media (max-width: 640px) {
+  section.card { padding: 18px 16px; }
+  .files { columns: 1; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">telar · ADR 0012 (propuesto) · 3 dic 2026</span>
+    <h1>Auditoría de seguridad antes de producción</h1>
+    <p class="lead">Pediste que Telar venga con la skill de auditoría de seguridad de Cloudflare, para productos nuevos que van a producción. Propongo cómo: la skill a disposición mientras se construye, y una auditoría completa como puerta antes del primer release a personas fuera del equipo. Las partes 1 y 3 son tuyas; el resto lo agregué yo y está marcado.</p>
+  </header>
+
+  <section class="card ask" aria-labelledby="pido">
+    <h2 id="pido">Qué necesito de ti</h2>
+    <ol>
+      <li><strong>Confirmar que entendí tu pedido:</strong> Telar incluye la skill de Cloudflare, y un producto nuevo pasa una auditoría completa con ella antes de llegar a producción.</li>
+      <li><strong>Aceptar el ADR 0012 de Telar</strong>, o decirme qué parte cambiar. Las tres con opciones son la 1 (cómo trae Telar la skill), la 3 (cuándo se audita) y la 6 (si se ejecuta el código del producto).</li>
+    </ol>
+    <p class="answer">Para responder: "ok telar 0012", o la parte a cambiar. Escribe "telar" porque wondeya también tiene un ADR 0012, el de la extensión.</p>
+  </section>
+
+  <section class="card" aria-labelledby="resumen">
+    <h2 id="resumen">En una línea cada parte</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Parte</th><th>Qué fija</th><th>De quién</th></tr></thead>
+        <tbody>
+          <tr><td>1. La skill</td><td>Telar la trae en un commit que leímos (<code>c1c8a8c</code>), sin copiarla. Pasar a uno nuevo exige leer su diff antes.</td><td><span class="who yours">tuya</span> <span class="who mine">agregada: el commit fijo</span></td></tr>
+          <tr><td>2. Mientras se construye</td><td>La skill está en cada sesión, en su modo guía: responde preguntas de seguridad y no escribe archivos.</td><td><span class="who mine">agregada</span></td></tr>
+          <tr><td>3. Antes de producción</td><td>Auditoría completa (perfil <code>standard</code>) antes del primer release a personas fuera del equipo. Después, solo los releases que cambian una frontera de confianza, acotada a su diff.</td><td><span class="who yours">tuya</span> <span class="who mine">agregada: los releases siguientes</span></td></tr>
+          <tr><td>4. Qué pasa la puerta</td><td>Cada hallazgo confirmado se arregla con su test o lo aceptas tú por escrito; uno crítico o alto solo se arregla.</td><td><span class="who mine">agregada</span></td></tr>
+          <tr><td>5. El registro</td><td><code>security-audits/&lt;release&gt;.md</code> en la iteración, como la revisión de código; los archivos de la corrida quedan fuera del repo.</td><td><span class="who mine">agregada</span></td></tr>
+          <tr><td>6. El código del producto</td><td>Por defecto la auditoría solo lee el código; lo que necesite ejecutarse queda como "por validar".</td><td><span class="who mine">agregada</span></td></tr>
+          <tr><td>7. Agentes independientes</td><td>La auditoría usa subagentes a propósito, como la revisión de código. La regla de leer en primera persona (C-0003) es para investigar y planificar, no para esto.</td><td><span class="who mine">agregada</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="contexto">
+    <h2 id="contexto">Contexto</h2>
+    <blockquote>
+      me gustaría que telar vaya con esta skill https://github.com/cloudflare/security-audit-skill , si bien es para productos nuevos, son para productos nuevos que vayan a prod
+      <footer>Tú, hoy</footer>
+    </blockquote>
+    <p>Telar ya cuida la seguridad del taller (configuración solo desde <code>main</code>, ningún agente crea sus propios permisos; N-37, R26, R27) y revisa cada rama contra su base (C-0007). Pero nada revisa el producto entero en busca de vulnerabilidades antes de que lo use gente: la revisión de código lee un diff buscando errores, no mapea las fronteras de confianza del producto ni caza clases de ataque.</p>
+    <p>Lo que leí, completo: el <a href="https://github.com/cloudflare/security-audit-skill">README y el SKILL.md de la skill</a> en el commit <code>c1c8a8c</code>, y el <a href="https://blog.cloudflare.com/build-your-own-vulnerability-harness">post de Cloudflare</a> del 18 de junio de 2026. De sus dos validadores en Node revisé qué tocan: solo leen archivos, sin red, sin procesos y sin escribir.</p>
+    <ul>
+      <li><strong>Una corrida encuentra cerca de la mitad</strong> de lo que encuentran varias, y lo que encuentra tiende a ser lo más simple (Cloudflare). Las corridas se suman: la siguiente lee el ledger de la anterior y va a los huecos.</li>
+      <li><strong>Cloudflare recomienda partir con la skill</strong> en el entorno de desarrollo, y armar un harness propio solo cuando su falta frene.</li>
+      <li><strong>Pide</strong> un agente con subagentes en paralelo, Node.js para los validadores, y un sandbox del sistema operativo (sin red, entorno limpio, escritura solo en scratch, límites) para ejecutar el código auditado. Sin sandbox no ejecuta nada y deja esas pistas "por validar".</li>
+    </ul>
+    <p>Fuentes: <a href="../decisions/0012-security-audit-before-production.md">ADR 0012</a> y R30 en <a href="../foundations/research.md">research.md</a>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="donde">
+    <h2 id="donde">Dónde entra la auditoría</h2>
+    <figure class="diagram">
+      <svg viewBox="0 0 860 270" role="img" aria-label="La skill en modo guía mientras se construye; cada rama pasa la revisión de código; antes del primer release a personas fuera del equipo, una auditoría completa y sus hallazgos resueltos; después, solo un release que cambia una frontera de confianza pasa una auditoría acotada a su diff.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker>
+        </defs>
+        <rect class="box" x="10" y="30" width="150" height="74" rx="8"/>
+        <text class="t" x="85" y="56" text-anchor="middle">Construir</text>
+        <text class="s" x="85" y="76" text-anchor="middle">skill en modo guía,</text>
+        <text class="s" x="85" y="92" text-anchor="middle">sin archivos</text>
+        <rect class="box" x="182" y="30" width="150" height="74" rx="8"/>
+        <text class="t" x="257" y="56" text-anchor="middle">Revisión de código</text>
+        <text class="s" x="257" y="76" text-anchor="middle">cada rama contra</text>
+        <text class="s" x="257" y="92" text-anchor="middle">su base (C-0007)</text>
+        <rect class="box key" x="354" y="30" width="150" height="74" rx="8"/>
+        <text class="t" x="429" y="56" text-anchor="middle">Auditoría completa</text>
+        <text class="s" x="429" y="76" text-anchor="middle">perfil standard,</text>
+        <text class="s" x="429" y="92" text-anchor="middle">commit del release</text>
+        <rect class="box key" x="526" y="30" width="150" height="74" rx="8"/>
+        <text class="t" x="601" y="56" text-anchor="middle">Hallazgos</text>
+        <text class="s" x="601" y="76" text-anchor="middle">arreglados, o</text>
+        <text class="s" x="601" y="92" text-anchor="middle">aceptados por ti</text>
+        <rect class="box" x="698" y="30" width="150" height="74" rx="8"/>
+        <text class="t" x="773" y="56" text-anchor="middle">Producción</text>
+        <text class="s" x="773" y="76" text-anchor="middle">personas fuera</text>
+        <text class="s" x="773" y="92" text-anchor="middle">del equipo</text>
+        <line class="arrow" x1="160" y1="67" x2="180" y2="67" marker-end="url(#ah)"/>
+        <line class="arrow" x1="332" y1="67" x2="352" y2="67" marker-end="url(#ah)"/>
+        <line class="arrow" x1="504" y1="67" x2="524" y2="67" marker-end="url(#ah)"/>
+        <line class="arrow" x1="676" y1="67" x2="696" y2="67" marker-end="url(#ah)"/>
+        <text class="note" x="515" y="20" text-anchor="middle">la puerta: el primer release</text>
+        <line class="arrow" x1="773" y1="104" x2="773" y2="168" marker-end="url(#ah)"/>
+        <rect class="box" x="698" y="170" width="150" height="74" rx="8"/>
+        <text class="t" x="773" y="196" text-anchor="middle">Release siguiente</text>
+        <text class="s" x="773" y="216" text-anchor="middle">ya en producción</text>
+        <rect class="box" x="400" y="162" width="250" height="90" rx="8"/>
+        <text class="t" x="525" y="188" text-anchor="middle">¿Cambia una frontera?</text>
+        <text class="s" x="525" y="208" text-anchor="middle">nueva entrada, permiso, tipo de</text>
+        <text class="s" x="525" y="224" text-anchor="middle">dato personal o autenticación</text>
+        <text class="s" x="525" y="242" text-anchor="middle">no: sale sin auditoría</text>
+        <rect class="box key" x="110" y="170" width="230" height="74" rx="8"/>
+        <text class="t" x="225" y="196" text-anchor="middle">Auditoría acotada</text>
+        <text class="s" x="225" y="216" text-anchor="middle">solo el diff desde</text>
+        <text class="s" x="225" y="232" text-anchor="middle">la última auditoría</text>
+        <line class="arrow" x1="698" y1="207" x2="652" y2="207" marker-end="url(#ah)"/>
+        <line class="arrow" x1="400" y1="207" x2="342" y2="207" marker-end="url(#ah)"/>
+        <text class="m" x="371" y="199" text-anchor="middle">sí</text>
+      </svg>
+      <figcaption class="legend">En azul, lo que agrega este ADR. La revisión de código sigue en cada rama; la auditoría completa solo antes del primer release, y después solo cuando un release cambia una frontera de confianza.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" aria-labelledby="skill">
+    <h2 id="skill">Qué hace la skill en una auditoría completa</h2>
+    <figure class="diagram">
+      <svg viewBox="0 0 860 120" role="img" aria-label="Las seis fases de la skill: reconocimiento, caza con agentes aislados, validación por otro agente que intenta refutar, findings.json validado por esquema, re-verificación por agentes nuevos, y reportes fuera del repositorio.">
+        <defs>
+          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="head"/></marker>
+        </defs>
+        <rect class="box" x="10" y="20" width="126" height="80" rx="8"/>
+        <text class="t" x="73" y="48" text-anchor="middle">1 Reconocer</text>
+        <text class="s" x="73" y="68" text-anchor="middle">arquitectura y</text>
+        <text class="s" x="73" y="84" text-anchor="middle">mapa de cobertura</text>
+        <rect class="box" x="152" y="20" width="126" height="80" rx="8"/>
+        <text class="t" x="215" y="48" text-anchor="middle">2 Cazar</text>
+        <text class="s" x="215" y="68" text-anchor="middle">agentes aislados</text>
+        <text class="s" x="215" y="84" text-anchor="middle">por unidad</text>
+        <rect class="box key" x="294" y="20" width="126" height="80" rx="8"/>
+        <text class="t" x="357" y="48" text-anchor="middle">3 Validar</text>
+        <text class="s" x="357" y="68" text-anchor="middle">otro agente</text>
+        <text class="s" x="357" y="84" text-anchor="middle">intenta refutar</text>
+        <rect class="box" x="436" y="20" width="126" height="80" rx="8"/>
+        <text class="t" x="499" y="48" text-anchor="middle">4 findings.json</text>
+        <text class="s" x="499" y="68" text-anchor="middle">validado contra</text>
+        <text class="s" x="499" y="84" text-anchor="middle">su esquema</text>
+        <rect class="box key" x="578" y="20" width="126" height="80" rx="8"/>
+        <text class="t" x="641" y="48" text-anchor="middle">5 Re-verificar</text>
+        <text class="s" x="641" y="68" text-anchor="middle">agentes nuevos</text>
+        <text class="s" x="641" y="84" text-anchor="middle">contra el código</text>
+        <rect class="box" x="720" y="20" width="130" height="80" rx="8"/>
+        <text class="t" x="785" y="48" text-anchor="middle">6 Reportes</text>
+        <text class="s" x="785" y="68" text-anchor="middle">fuera del repo</text>
+        <text class="s" x="785" y="84" text-anchor="middle">por defecto</text>
+        <line class="arrow" x1="136" y1="60" x2="150" y2="60" marker-end="url(#ah2)"/>
+        <line class="arrow" x1="278" y1="60" x2="292" y2="60" marker-end="url(#ah2)"/>
+        <line class="arrow" x1="420" y1="60" x2="434" y2="60" marker-end="url(#ah2)"/>
+        <line class="arrow" x1="562" y1="60" x2="576" y2="60" marker-end="url(#ah2)"/>
+        <line class="arrow" x1="704" y1="60" x2="718" y2="60" marker-end="url(#ah2)"/>
+      </svg>
+      <figcaption class="legend">En azul, los pasos en que un agente que no encontró el hallazgo lo revisa. Cada hallazgo termina como confirmado (con severidad), por validar (con el dato exacto que falta, sin severidad) o descartado.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" aria-labelledby="partes">
+    <h2 id="partes">Las partes con opciones</h2>
+
+    <h3>Parte 1: cómo trae Telar la skill</h3>
+    <div class="options">
+      <div class="option rec"><strong>Recomendada: un commit leído, sin copiarla.</strong> Telar anota <code>c1c8a8c</code>; cada instalación instala ese commit. Para subir de versión, alguien lee el diff (prompts y validadores) y Telar anota el nuevo. Nadie corre instrucciones ni código que el taller no leyó (R26).</div>
+      <div class="option"><strong>Copiarla dentro de Telar.</strong> Viene literalmente con Telar, pero es código antes de definir el core (ADR 0005), y Telar cargaría una copia que se queda atrás de la de Cloudflare.</div>
+      <div class="option"><strong>Instalar siempre la última.</strong> Toma las mejoras solas, pero corre prompts y código que nadie leyó. La skill cambia rápido: su último cambio grande rehizo el flujo y los validadores.</div>
+    </div>
+
+    <h3>Parte 3: cuándo se audita</h3>
+    <div class="options">
+      <div class="option rec"><strong>Recomendada: antes del primer release a personas fuera del equipo, y después solo cuando un release cambia una frontera de confianza</strong> (acotada a su diff). Es tu "productos nuevos que vayan a prod", y no cobra una corrida completa por releases que no cambian nada sensible.</div>
+      <div class="option"><strong>Antes de cada release.</strong> Más cobertura, más costo: cada corrida lanza muchos agentes y gasta el plan.</div>
+      <div class="option"><strong>En cada merge.</strong> La revisión de código ya lee cada diff; la mayoría de los merges no cambia ninguna frontera.</div>
+    </div>
+    <p>Lo que aplica si nadie elige: una corrida <code>standard</code>. Más corridas las decides tú, y cada una se suma a la anterior.</p>
+
+    <h3>Parte 6: ejecutar el código del producto</h3>
+    <div class="options">
+      <div class="option rec"><strong>Recomendada: por defecto solo leer el código.</strong> La skill ya hace eso sin sandbox, y deja lo que necesita ejecutarse como "por validar", que resuelves tú con su plan. La instalación que tenga el sandbox lo anota y lo usa.</div>
+      <div class="option"><strong>Exigir el sandbox antes de la primera auditoría.</strong> Confirma más hallazgos, pero hay que armarlo (sin red, entorno limpio, límites) en cada máquina antes de auditar nada.</div>
+    </div>
+
+    <h3>Lo que agregué en las demás partes</h3>
+    <ul>
+      <li><strong>Parte 4:</strong> un hallazgo crítico o alto nunca se acepta, solo se arregla. Los demás se arreglan con su test o los aceptas tú con una razón escrita.</li>
+      <li><strong>Parte 5:</strong> mientras un hallazgo no esté arreglado, el registro lo nombra sin cómo reproducirlo: Telar es público, y una instalación puede serlo.</li>
+      <li><strong>Parte 7:</strong> la regla de no delegar en subagentes es para investigar y planificar. Aquí la independencia es lo que vale, igual que en la revisión de código.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="sigue">
+    <h2 id="sigue">Qué queda abierto y qué sigue</h2>
+    <ul>
+      <li><strong>Si aceptas:</strong> el ADR pasa a aceptado; agrego la plantilla <code>templates/security-audit.md</code>, la fila candidata para el catálogo de <code>core-definition</code> (fase 2), y le quito "propuesto" a la entrada del glosario. La primera instalación pone la auditoría en su plan antes de su primer release a personas fuera del equipo.</li>
+      <li><strong>Al principio es un paso de verificación del release</strong> (capa 3). Cuando una instalación tenga un camino de release (B-10), un check rechaza el release sin un registro que cubra su commit (capa 2), como ya hace <code>merge-review-check.sh</code> con los merges.</li>
+      <li><strong>Si cambias una parte:</strong> reescribo el ADR y esta página con tu cambio, y te la vuelvo a mostrar.</li>
+      <li><strong>Costo:</strong> una corrida <code>standard</code> lanza decenas de agentes y gasta el plan de quien audita. La skill acepta un tope (<code>budget</code>).</li>
+    </ul>
+  </section>
+</div>
+
+</body>
+</html>
